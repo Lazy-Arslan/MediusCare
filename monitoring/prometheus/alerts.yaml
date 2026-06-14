@@ -1,0 +1,27 @@
+groups:
+  - name: fixwheel-alerts
+    rules:
+      - alert: FixWheelPodDown
+        expr: kube_pod_status_phase{namespace="fixwheel", phase="Running"} < 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "FixWheel pod is not running"
+          description: "One or more FixWheel pods are down for more than 2 minutes."
+
+      - alert: HighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total{namespace="fixwheel"}[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on FixWheel containers"
+
+      - alert: HighMemoryUsage
+        expr: container_memory_working_set_bytes{namespace="fixwheel"} / container_spec_memory_limit_bytes > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on FixWheel containers"

@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fixwheel-web
+  namespace: fixwheel
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: fixwheel-web-role
+  namespace: fixwheel
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fixwheel-web-rolebinding
+  namespace: fixwheel
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: fixwheel-web-role
+subjects:
+  - kind: ServiceAccount
+    name: fixwheel-web
+    namespace: fixwheel

@@ -20,4 +20,12 @@ web/*.tsbuildinfo
 **/build/
 **/.gradle/
 android/
-APP/
+
+# DevOps artifacts
+security-reports/
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform.lock.hcl
+*.tfvars
+!terraform.tfvars.example

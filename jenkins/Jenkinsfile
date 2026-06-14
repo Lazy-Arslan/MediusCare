@@ -1,0 +1,136 @@
+pipeline {
+    agent any
+
+    environment {
+        REGISTRY = 'ghcr.io'
+        IMAGE_NAME = 'lazy-arslan/fix-wheel'
+        DOCKERFILE = 'docker/Dockerfile'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir('web') {
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Lint') {
+            steps {
+                dir('web') {
+                    sh 'npm run lint'
+                }
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('web') {
+                    sh 'npm run build'
+                }
+            }
+            environment {
+                DATABASE_URL = 'postgresql://ci:ci@localhost:5432/ci'
+                DIRECT_URL = 'postgresql://ci:ci@localhost:5432/ci'
+            }
+        }
+
+        stage('Security Scan - Trivy FS') {
+            steps {
+                sh 'trivy fs --severity HIGH,CRITICAL --exit-code 0 .'
+            }
+        }
+
+        stage('Security Scan - OWASP') {
+            steps {
+                sh '''
+                    docker run --rm -v $(pwd):/src owasp/dependency-check:latest \
+                      --scan /src/web --format HTML --out /src/security-reports
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            when {
+                expression { return env.SONAR_TOKEN?.trim() }
+            }
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    dir('web') {
+                        sh 'sonar-scanner'
+                    }
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                script {
+                    def imageTag = "${env.BUILD_NUMBER}"
+                    sh "docker build -f ${DOCKERFILE} -t ${REGISTRY}/${IMAGE_NAME}:${imageTag} ."
+                    sh "docker tag ${REGISTRY}/${IMAGE_NAME}:${imageTag} ${REGISTRY}/${IMAGE_NAME}:latest"
+                    env.DOCKER_IMAGE = "${REGISTRY}/${IMAGE_NAME}:${imageTag}"
+                }
+            }
+        }
+
+        stage('Trivy Image Scan') {
+            steps {
+                sh "trivy image --severity HIGH,CRITICAL --exit-code 0 ${env.DOCKER_IMAGE}"
+            }
+        }
+
+        stage('Push to Registry') {
+            when {
+                branch 'main'
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'ghcr-credentials', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
+                    sh '''
+                        echo $PASS | docker login ${REGISTRY} -u $USER --password-stdin
+                        docker push ${DOCKER_IMAGE}
+                        docker push ${REGISTRY}/${IMAGE_NAME}:latest
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            when {
+                branch 'main'
+            }
+            steps {
+                withKubeConfig(credentialsId: 'kubeconfig') {
+                    sh '''
+                        export IMAGE=${DOCKER_IMAGE}
+                        kubectl apply -f kubernetes/namespace.yaml
+                        kubectl apply -f kubernetes/rbac.yaml
+                        kubectl apply -f kubernetes/configmap.yaml
+                        kubectl apply -f kubernetes/secret.yaml
+                        envsubst < kubernetes/deployment.yaml | kubectl apply -f -
+                        kubectl apply -f kubernetes/service.yaml
+                        kubectl apply -f kubernetes/ingress.yaml
+                        kubectl apply -f kubernetes/hpa.yaml
+                        kubectl rollout status deployment/fixwheel-web -n fixwheel
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        failure {
+            echo 'Pipeline failed — check Jenkins logs and Grafana alerts.'
+        }
+        success {
+            echo 'FixWheel pipeline completed successfully.'
+        }
+    }
+}

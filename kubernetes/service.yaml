@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fixwheel-web
+  namespace: fixwheel
+  labels:
+    app: fixwheel-web
+spec:
+  type: ClusterIP
+  selector:
+    app: fixwheel-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

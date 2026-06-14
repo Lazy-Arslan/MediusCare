@@ -1,0 +1,77 @@
+---
+- name: Configure FixWheel DevOps server
+  hosts: devops_servers
+  become: true
+  vars:
+    project_name: fixwheel
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - git
+          - unzip
+          - htop
+          - jq
+        state: present
+
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-plugin
+        state: present
+
+    - name: Enable and start Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add ubuntu user to docker group
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Install kubectl
+      ansible.builtin.shell: |
+        curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+        echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /" > /etc/apt/sources.list.d/kubernetes.list
+        apt-get update && apt-get install -y kubectl
+      args:
+        creates: /usr/bin/kubectl
+
+    - name: Install Minikube
+      ansible.builtin.get_url:
+        url: https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+        dest: /usr/local/bin/minikube
+        mode: "0755"
+
+    - name: Install Helm
+      ansible.builtin.shell: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      args:
+        creates: /usr/local/bin/helm
+
+    - name: Start Minikube cluster
+      ansible.builtin.command: minikube start --driver=docker --cpus=2 --memory=4096
+      become_user: ubuntu
+      args:
+        creates: /home/ubuntu/.minikube/machines/minikube
+
+    - name: Enable ingress addon
+      ansible.builtin.command: minikube addons enable ingress
+      become_user: ubuntu
+
+    - name: Clone FixWheel repository
+      ansible.builtin.git:
+        repo: https://github.com/Lazy-Arslan/Fix-Wheel.git
+        dest: /opt/fixwheel
+        version: main
+      become_user: ubuntu

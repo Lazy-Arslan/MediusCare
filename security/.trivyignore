@@ -1,0 +1,2 @@
+# Trivy ignore file — document each exception with a reason
+# CVE-XXXX-YYYY  reason for acceptance

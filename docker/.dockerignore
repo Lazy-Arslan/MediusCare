@@ -1,0 +1,15 @@
+**/.git
+**/.github
+**/node_modules
+**/.next
+**/.env*
+**/out
+**/coverage
+**/*.md
+android/
+terraform/
+ansible/
+jenkins/
+monitoring/
+docs/
+kubernetes/
