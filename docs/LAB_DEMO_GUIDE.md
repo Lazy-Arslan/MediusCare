@@ -9,14 +9,22 @@ Use this checklist when presenting to your instructor.
 | **GitHub Repository** | https://github.com/Lazy-Arslan/Fix-Wheel | Module 1 — VCS, folder structure |
 | **Production App (Vercel)** | https://fixwheel-black.vercel.app | Show the 3-tier web app works |
 | **GitHub Actions** | https://github.com/Lazy-Arslan/Fix-Wheel/actions | Module 2 — CI/CD pipeline runs |
-| **Container Packages (GHCR)** | https://github.com/Lazy-Arslan/Fix-Wheel/pkgs/container/fix-wheel | Module 3 — Docker image in registry |
-| **Grafana (local)** | http://localhost:3001 | Module 7 — after `kubectl port-forward` |
-| **Prometheus (local)** | http://localhost:9090 | Module 7 — targets & alerts |
-| **Minikube app (local)** | http://$(minikube ip) | Module 4 — K8s deployment |
+| **Container Packages (GHCR)** | https://github.com/Lazy-Arslan/Fix-Wheel/pkgs/container/fix-wheel | Module 3 — appears after **Docker Build & Push** job passes |
+| **Grafana (local only)** | http://localhost:3001 | Module 7 — NOT a public URL; run `kubectl port-forward` on your PC |
+| **Prometheus (local only)** | http://localhost:9090 | Module 7 — NOT a public URL; run `kubectl port-forward` on your PC |
+| **Minikube app (local only)** | http://\<minikube-ip\> | Module 4 — after `minikube start` + `kubectl apply` |
 
 ---
 
-## Screenshots Checklist (by Module)
+## Why Grafana / Prometheus / GHCR links may not work
+
+| Link | Reason | What to do |
+|------|--------|------------|
+| **GHCR package** | Image is only pushed after **Build & Test** + **Docker Build** pass | Fix lint (done), wait for green pipeline, then open Packages tab |
+| **Grafana / Prometheus** | These run inside **your local Minikube**, not on the internet | Install Minikube, deploy monitoring stack, use `kubectl port-forward` |
+| **Deploy job** | Needs `KUBE_CONFIG` GitHub secret | Skips automatically if not set — OK for lab demo |
+
+---
 
 ### Module 1 — Version Control (10% docs weight)
 

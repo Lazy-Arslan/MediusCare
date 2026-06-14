@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FixWheelLogo } from "@/components/FixWheelLogo";
 import { BannerCarousel } from "@/components/home/BannerCarousel";
 import { CityScrollRow } from "@/components/home/CityScrollRow";
 import { ReviewsScrollRow, type Review } from "@/components/home/ReviewsScrollRow";

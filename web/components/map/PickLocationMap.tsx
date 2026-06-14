@@ -27,7 +27,10 @@ export function PickLocationMap({
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
   const onPickRef = useRef(onPositionChange);
-  onPickRef.current = onPositionChange;
+
+  useEffect(() => {
+    onPickRef.current = onPositionChange;
+  }, [onPositionChange]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;

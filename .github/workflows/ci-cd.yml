@@ -149,19 +149,27 @@ jobs:
     needs: docker-build-push
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: production
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
+      - name: Skip deploy without cluster config
+        if: ${{ secrets.KUBE_CONFIG == '' }}
+        run: |
+          echo "KUBE_CONFIG secret not set — skipping Kubernetes deploy (expected for lab demo)."
+
       - name: Set up kubectl
+        if: ${{ secrets.KUBE_CONFIG != '' }}
         uses: azure/setup-kubectl@v4
 
       - name: Configure kubeconfig
+        if: ${{ secrets.KUBE_CONFIG != '' }}
         run: |
           mkdir -p ~/.kube
           echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
 
       - name: Deploy to cluster
+        if: ${{ secrets.KUBE_CONFIG != '' }}
         run: |
           export IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
           kubectl apply -f kubernetes/namespace.yaml

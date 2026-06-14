@@ -105,8 +105,11 @@ export function OsmMapView({
   const mechanicMarkersRef = useRef<L.Marker[]>([]);
   const onSelectRef = useRef(onMechanicSelect);
   const onLocationRef = useRef(onServiceLocationChange);
-  onSelectRef.current = onMechanicSelect;
-  onLocationRef.current = onServiceLocationChange;
+
+  useEffect(() => {
+    onSelectRef.current = onMechanicSelect;
+    onLocationRef.current = onServiceLocationChange;
+  }, [onMechanicSelect, onServiceLocationChange]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
