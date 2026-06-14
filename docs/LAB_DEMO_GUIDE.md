@@ -1,5 +1,8 @@
 # FixWheel Lab — Demo & Screenshot Guide
 
+> **New to Kubernetes on Windows?** Follow the full beginner guide first:  
+> **[docs/WINDOWS_K8S_COMPLETE_GUIDE.md](WINDOWS_K8S_COMPLETE_GUIDE.md)**
+
 Use this checklist when presenting to your instructor.
 
 ## Live Links to Show

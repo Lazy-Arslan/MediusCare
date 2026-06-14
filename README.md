@@ -112,7 +112,7 @@ GitHub Actions workflow (`.github/workflows/ci-cd.yml`):
 |----------|-------------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture diagram |
 | [docs/BRANCHING_STRATEGY.md](docs/BRANCHING_STRATEGY.md) | Git branching & PR workflow |
-| [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) | Full lab setup instructions |
+| [docs/WINDOWS_K8S_COMPLETE_GUIDE.md](docs/WINDOWS_K8S_COMPLETE_GUIDE.md) | **Start here (Windows)** — K8s + Grafana + Prometheus step-by-step |
 | [docs/CI_CD_WORKFLOW.md](docs/CI_CD_WORKFLOW.md) | Pipeline stages & triggers |
 | [docs/SECURITY_REPORT.md](docs/SECURITY_REPORT.md) | DevSecOps security report template |
 | [docs/MONITORING_REPORT.md](docs/MONITORING_REPORT.md) | Monitoring & alerting report |
