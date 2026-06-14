@@ -153,25 +153,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Skip deploy without cluster config
-        if: ${{ secrets.KUBE_CONFIG == '' }}
+      - name: Deploy to cluster (optional)
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
         run: |
-          echo "KUBE_CONFIG secret not set — skipping Kubernetes deploy (expected for lab demo)."
+          if [ -z "$KUBE_CONFIG" ]; then
+            echo "KUBE_CONFIG secret not set — skipping Kubernetes deploy (expected for lab demo)."
+            exit 0
+          fi
 
-      - name: Set up kubectl
-        if: ${{ secrets.KUBE_CONFIG != '' }}
-        uses: azure/setup-kubectl@v4
+          curl -sLO "https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x kubectl
+          sudo mv kubectl /usr/local/bin/
 
-      - name: Configure kubeconfig
-        if: ${{ secrets.KUBE_CONFIG != '' }}
-        run: |
           mkdir -p ~/.kube
-          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+          echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
 
-      - name: Deploy to cluster
-        if: ${{ secrets.KUBE_CONFIG != '' }}
-        run: |
-          export IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          export IMAGE
           kubectl apply -f kubernetes/namespace.yaml
           kubectl apply -f kubernetes/rbac.yaml
           kubectl apply -f kubernetes/configmap.yaml
@@ -182,5 +181,3 @@ jobs:
           kubectl apply -f kubernetes/ingress.yaml
           kubectl apply -f kubernetes/hpa.yaml
           kubectl rollout status deployment/fixwheel-web -n fixwheel --timeout=180s
-        env:
-          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
