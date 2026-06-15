@@ -1,4 +1,4 @@
-name: FixWheel CI/CD Pipeline
+name: MediusCare CI/CD Pipeline
 
 on:
   push:
